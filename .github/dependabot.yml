@@ -1,11 +1,13 @@
 version: 2
+multi-ecosystem-groups:
+  monthly:
+    schedule:
+      interval: "monthly"
 updates:
   - package-ecosystem: "nuget"
     directory: "/"
-    schedule:
-      interval: "weekly"
-    target-branch: "main"
-    open-pull-requests-limit: 5
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
     labels:
       - "dependencies"
     ignore:
@@ -16,10 +18,8 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
-    target-branch: "main"
-    open-pull-requests-limit: 5
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
     labels:
       - "dependencies"
       - "ci"
