@@ -275,9 +275,7 @@ public class ChatControllerTests
 
         var provider = new ScriptedStreamingProvider(new[]
         {
-            TurnScript.Text("slow")
-                .WithDelayBetweenDeltas(TimeSpan.FromMilliseconds(150))
-                .ThenText("response"),
+            TurnScript.Text("still ", "answering"),
         });
         var dispatcher = new FakeToolDispatcher(
             Array.Empty<AIToolDefinition>(),
@@ -290,12 +288,13 @@ public class ChatControllerTests
             MakeOptions(),
             view);
 
-        var first = controller.SendAsync("first");
-        await Task.Delay(30); // let the first call grab _busy
-        var second = await controller.SendAsync("second");
+        // Send again from inside the first reply, so the first call is certain to be in flight.
+        Task<bool>? second = null;
+        view.OnAppendAssistantText = _ => second ??= controller.SendAsync("second");
 
-        Assert.False(second); // rejected
-        Assert.True(await first);
+        Assert.True(await controller.SendAsync("first"));
+        Assert.NotNull(second);
+        Assert.False(await second!); // rejected
         Assert.Equal("first", Assert.Single(view.UserMessages)); // second never hit the view
     }
 
